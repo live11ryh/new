@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在 cmd 中使用命令发布文件到 GitHub — 详细步骤</title>
+    <style>
+        body {
+            background-color: #FFFFE0;
+            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+            line-height: 1.8;
+            margin: 0;
+            padding: 40px 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #FFFEF0;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #8B6914;
+            text-align: center;
+            border-bottom: 3px solid #DAA520;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #8B6914;
+            background-color: #FFF8DC;
+            padding: 10px 15px;
+            border-left: 5px solid #DAA520;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #A0782C;
+            margin-top: 20px;
+        }
+        .step {
+            background-color: #FFFEF5;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-left: 4px solid #DAA520;
+            border-radius: 4px;
+        }
+        .step-num {
+            display: inline-block;
+            background-color: #DAA520;
+            color: white;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        code {
+            background-color: #2D2D2D;
+            color: #F8F8F2;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 0.95em;
+        }
+        pre {
+            background-color: #2D2D2D;
+            color: #F8F8F2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: "Consolas", "Courier New", monospace;
+            line-height: 1.5;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .comment {
+            color: #6A9955;
+        }
+        .keyword {
+            color: #569CD6;
+        }
+        .string {
+            color: #CE9178;
+        }
+        ul, ol {
+            padding-left: 25px;
+        }
+        li {
+            margin: 8px 0;
+        }
+        .tip {
+            background-color: #FFFACD;
+            border: 1px solid #DAA520;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .tip::before {
+            content: "💡 提示：";
+            font-weight: bold;
+            color: #8B6914;
+        }
+        .warning {
+            background-color: #FFE4B5;
+            border: 1px solid #CD853F;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .warning::before {
+            content: "⚠️ 注意：";
+            font-weight: bold;
+            color: #8B4513;
+        }
+        a {
+            color: #B8860B;
+            text-decoration: none;
+            border-bottom: 1px dashed #B8860B;
+        }
+        a:hover {
+            color: #8B6914;
+            border-bottom-style: solid;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #DAA520;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>在 cmd 中使用命令发布文件到 GitHub</h1>
+        <p style="text-align:center; color:#666;">一步步教你从零开始，把本地文件通过 cmd 命令推送到 GitHub</p>
+
+        <hr>
+
+        <h2>一、前期准备</h2>
+
+        <div class="step">
+            <h3><span class="step-num">1</span>安装 Git</h3>
+            <p>下载并安装 Git for Windows：<a href="https://git-scm.com/download/win" target="_blank">https://git-scm.com/download/win</a></p>
+            <p>安装时一路 "Next" 即可（推荐使用默认配置）。</p>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">2</span>注册 GitHub 账号</h3>
+            <p>访问 <a href="https://github.com" target="_blank">https://github.com</a> 注册一个账号（已有请跳过）。</p>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">3</span>配置 Git 用户信息（必做，只做一次）</h3>
+            <p>打开 <code>cmd</code>（按 <code>Win+R</code> 输入 <code>cmd</code> 回车），执行：</p>
+<pre><code>git config --global user.name "你的GitHub用户名"
+git config --global user.email "你的注册邮箱@example.com"</code></pre>
+            <p>示例：</p>
+<pre><code>git config --global user.name "zhangsan"
+git config --global user.email "zhangsan@qq.com"</code></pre>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">4</span>配置 SSH 密钥（推荐，避免每次输密码）</h3>
+            <p>在 cmd 中执行：</p>
+<pre><code>ssh-keygen -t rsa -b 4096 -C "你的注册邮箱@example.com"</code></pre>
+            <p>连续按 3 次回车，使用默认路径和空密码。</p>
+            <p>然后把公钥添加到 GitHub：</p>
+            <ol>
+                <li>用记事本打开文件：<code>C:\Users\你的用户名\.ssh\id_rsa.pub</code>，复制全部内容。</li>
+                <li>登录 GitHub → 右上角头像 → <code>Settings</code> → <code>SSH and GPG keys</code> → <code>New SSH key</code></li>
+                <li>Title 随便填，Key 粘贴进去，点击 <code>Add SSH key</code></li>
+            </ol>
+            <p>测试连接：</p>
+<pre><code>ssh -T git@github.com</code></pre>
+            <p>看到 "Hi xxx! You've successfully authenticated..." 即成功。</p>
+        </div>
+
+        <hr>
+
+        <h2>二、在 GitHub 上创建新仓库</h2>
+
+        <div class="step">
+            <h3><span class="step-num">1</span>登录 GitHub，点击右上角 <code>+</code> → <code>New repository</code></h3>
+        </div>
+        <div class="step">
+            <h3><span class="step-num">2</span>填写仓库信息</h3>
+            <ul>
+                <li><strong>Repository name</strong>：仓库名（例如 <code>my-first-project</code>）</li>
+                <li><strong>Description</strong>：可选，描述</li>
+                <li>选择 <strong>Public</strong>（公开）或 <strong>Private</strong>（私有）</li>
+                <li><strong>不要勾选</strong> "Add a README file"（我们手动建）</li>
+            </ul>
+        </div>
+        <div class="step">
+            <h3><span class="step-num">3</span>点击 <code>Create repository</code></h3>
+            <p>创建后记住页面上的仓库地址（SSH 形式）：</p>
+<pre><code>git@github.com:你的用户名/仓库名.git</code></pre>
+        </div>
+
+        <hr>
+
+        <h2>三、在 cmd 中推送文件（核心步骤）</h2>
+
+        <div class="tip">
+            下面以一个示例项目为例：把 <code>D:\my-project</code> 文件夹下的所有文件推送到 GitHub 仓库 <code>my-first-project</code>。
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">1</span>进入项目文件夹</h3>
+<pre><code>D:
+cd D:\my-project</code></pre>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">2</span>初始化本地 Git 仓库</h3>
+<pre><code>git init</code></pre>
+            <p>执行后会出现 <code>Initialized empty Git repository in D:/my-project/.git/</code> 提示。</p>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">3</span>添加所有文件到暂存区</h3>
+<pre><code>git add .</code></pre>
+            <p>说明：<code>.</code> 表示当前目录下所有文件。如果只添加某个文件，例如 <code>git add index.html</code>。</p>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">4</span>提交（commit）到本地仓库</h3>
+<pre><code>git commit -m "第一次提交：初始化项目"</code></pre>
+            <p>引号里是本次提交的说明文字，可以改成你需要的描述。</p>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">5</span>关联远程 GitHub 仓库</h3>
+<pre><code>git remote add origin git@github.com:你的用户名/my-first-project.git</code></pre>
+            <p class="warning">注意把 <code>你的用户名</code> 和 <code>my-first-project</code> 替换成你实际的 GitHub 用户名和仓库名。</p>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-num">6</span>推送到 GitHub</h3>
+            <p>如果是第一次推送，执行：</p>
+<pre><code>git push -u origin main</code></pre>
+            <p>如果提示 <code>main</code> 分支不存在（老仓库默认是 <code>master</code>），则用：</p>
+<pre><code>git push -u origin master</code></pre>
+            <p>推送成功后刷新 GitHub 仓库页面，就能看到你的文件了！</p>
+        </div>
+
+        <hr>
+
+        <h2>四、后续更新文件（修改后重新发布）</h2>
+
+        <p>以后修改了文件，想重新发布到 GitHub，依次执行三条命令即可：</p>
+<pre><code>git add .
+git commit -m "说明你这次改了什么"
+git push</code></pre>
+
+        <div class="step">
+            <h3>举例：修改了 index.html 后</h3>
+<pre><code>D:
+cd D:\my-project
+git add .
+git commit -m "修改首页样式"
+git push</code></pre>
+        </div>
+
+        <hr>
+
+        <h2>五、常见问题</h2>
+
+        <h3>Q1：执行 <code>git push</code> 提示 "rejected" 怎么办？</h3>
+        <p>说明远程有你本地没有的提交，先拉取再推送：</p>
+<pre><code>git pull origin main --rebase
+git push origin main</code></pre>
+
+        <h3>Q2：如何查看当前状态？</h3>
+<pre><code>git status</code></pre>
+
+        <h3>Q3：如何查看提交历史？</h3>
+<pre><code>git log --oneline</code></pre>
+
+        <h3>Q4：推送时反复要求输入密码？</h3>
+        <p>说明没用 SSH 密钥，请回到"前期准备"第 4 步配置 SSH。</p>
+
+        <h3>Q5：<code>git add .</code> 和 <code>git add -A</code> 有什么区别？</h3>
+        <p>对于普通文件夹，两者效果几乎一样，都能添加新增和修改的文件。<code>-A</code> 还会处理删除的文件。</p>
+
+        <hr>
+
+        <h2>六、完整流程速查表</h2>
+<pre><code><span class="comment"># 一次性配置</span>
+git config --global user.name "你的名字"
+git config --global user.email "你的邮箱"
+ssh-keygen -t rsa -b 4096 -C "你的邮箱"
+
+<span class="comment"># 首次发布</span>
+cd D:\my-project
+git init
+git add .
+git commit -m "first commit"
+git remote add origin git@github.com:用户名/仓库名.git
+git push -u origin main
+
+<span class="comment"># 后续更新</span>
+git add .
+git commit -m "更新说明"
+git push</code></pre>
+
+        <p style="text-align:center; margin-top:40px; color:#8B6914;">
+            <strong>按照以上步骤，你就能在 cmd 中顺利把文件发布到 GitHub 了 🎉</strong>
+        </p>
+    </div>
+</body>
+</html>
